@@ -40,12 +40,3 @@ HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
   CMD wget -qO- http://localhost:3000/api/health || exit 1
 
 CMD ["node", "dist/server.js"]
- # npm is removed afterwards because the running app never needs it, and
-# every package left in the image is one more thing to patch.
-COPY server/package*.json ./
-RUN npm ci --omit=dev \
-  && npm cache clean --force \
-  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
-
-COPY --from=server-build /app/server/dist ./dist
-COPY --from=client-build /app/client/dist ./public
